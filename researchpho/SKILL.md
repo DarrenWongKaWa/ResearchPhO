@@ -5,7 +5,7 @@ description: ResearchPhO - learn research papers from outside your field by turn
 
 # ResearchPhO: learn papers from outside your field by solving them
 
-Version 1.2.2.
+Version 1.3.0.
 
 Papers from another field are hard to read mostly because of their language, not their physics. A term such as
 "flavor", "horizontal generator" or "prethermal" often names something the reader already knows under another name.
@@ -62,10 +62,17 @@ Details and sources: [olympiad formats](references/olympiad_formats.md).
 
 | Choice | Default |
 | --- | --- |
-| Reader | an undergraduate who knows the four core physics courses and their mathematics (linear algebra, calculus, Fourier series, complex numbers) |
+| Reader | an undergraduate who knows the four core physics courses and their mathematics (linear algebra, calculus, Fourier series, complex numbers); see the reader gap below |
 | Size | full exam: 3 problems x 10 points, 5 hours; quick version: 1 problem, 10 points |
 | Language | the user's language for the booklets; keep symbols and labels identical across translations |
-| Sources | list them; anything unpublished stays out of public outputs |
+| Sources | list them; anything unpublished stays out of public outputs; a textbook or lecture notes: see [textbook sources](references/textbook_sources.md) |
+
+**Reader gap.** List what the sources assume. If it goes beyond the reader, for example a graduate textbook in
+many-body or field theory for an undergraduate reader, say so before writing, and either agree a different reader
+with the user or keep the reader and apply these rules: every problem introduction has a background paragraph that
+states the missing ideas in terms of the four core courses, with a figure; every problem has at least one `\hint`
+at a step that needs a tool beyond the reader; every such tool is in "Useful information" and in Appendix E. Check
+with `scripts/check_booklets.py --reader-gap`.
 
 ## Workflow (each stage has an exit check)
 
@@ -90,6 +97,13 @@ Details and sources: [olympiad formats](references/olympiad_formats.md).
    Repeat until (a) and (b) are empty and (c) matches step 1.
 7. **Draw figures that show the set-up, never the answer**, numbered "Figure 1.3" with a plain caption; compute
    physical figures from the model and state their scope. Define every symbol of a figure in the text as well.
+   Coverage: the introduction of every problem has at least one set-up or apparatus figure; every part that brings
+   in a new geometry, apparatus, level or band scheme, measurement or data set has its own figure; aim for one
+   figure per one or two questions (the worked example has 13 figures for 18 questions). Kinds: apparatus,
+   notation and geometry, level and band diagrams, data, process diagrams (the diagrams of a calculation), and
+   templates (empty axes, labelled points) for every question that asks for a sketch, a drawing or a plot. Refer
+   to every figure from the text with `Fig.~\ref{...}`. Exit: the figure lines of the checker show no warning.
+   See [booklet layout](references/booklet_layout.md).
 8. **Write solutions and marking**; box final answers; marking lines add up to the points; tag each number (C) or
    (M), with more than half of each problem in (M). Move every scope note, open condition, source remark and
    research-plan item into Appendices A-D. Write Appendix E, the toolbox.
@@ -98,7 +112,7 @@ Details and sources: [olympiad formats](references/olympiad_formats.md).
    links). Build it with `scripts/make_checklist.py checklist.json checklist.html`. See
    [booklet layout](references/booklet_layout.md).
 10. **Verify**: `scripts/check_booklets.py questions.tex solutions.tex --total 30 --problem-total 10 --checklist
-    checklist.json`; a script for every derivable answer; independent sign checks; a **trial solve** by a fresh agent
+    checklist.json`, with `--reader-gap` when the reader-gap rules apply; a script for every derivable answer; independent sign checks; a **trial solve** by a fresh agent
     at the reader's level; two compiles with zero overfull boxes; `scripts/render_sheets.py` and a look at every page.
     See [verification](references/verification.md).
 11. **Deliver**: copy `questions.pdf`, `solutions.pdf` and `checklist.html` into `<PaperName>_RPhO/`, nothing else.
@@ -117,6 +131,10 @@ Details and sources: [olympiad formats](references/olympiad_formats.md).
 8. After regrouping questions: drifting marks and cross-references; relabel with a map and check by script.
 9. `pdflatex ... > name.out` overwrites hyperref's bookmark file.
 10. A paper's printed formula can disagree in sign with its own figure; check every sign independently.
+11. Too few figures: a part that brings in a new set-up, level scheme or measurement without a figure, or a question
+    that asks for a sketch without a template. The checker counts figures per problem and per part.
+12. A source far above the reader, such as a graduate textbook, written up like a paper from a neighbouring field:
+    no background paragraphs, no hints. Apply the reader-gap rules.
 
 ## Helping a reader who solves the exam
 
@@ -140,12 +158,13 @@ references/booklet_layout.md     deliverable folder, booklets, appendices, toolb
 references/verification.md       checker, marking tags, cold read, trial solve, answer scripts, rendering, leaks
 references/proposal_mode.md      proposal -> chain -> register -> synthesis question
 references/tutor_mode.md         helping a reader while they solve: hints, notation rules, misreadings
+references/textbook_sources.md   textbooks and lecture notes as sources: chapter map, overlap register, copyright
 references/case_study_mb1.md     how the worked example was built, revision by revision
 assets/questions_template.tex    strict IPhO/APhO question paper (3 problems x 10 points)
 assets/solutions_template.tex    solutions, (C)/(M)-tagged marking scheme, Appendices A-D, toolbox Appendix E
 assets/checklist_template.html   the checklist page (data-driven, self-contained, light and dark, phone width)
 assets/author_checklist.json     optional author checklist: workflow steps, standards S1-S8, checks
-scripts/check_booklets.py        labels, points, marking sums, modelling share, leaks, structure, checklist labels
+scripts/check_booklets.py        labels, points, marking sums, modelling share, figures, hints, leaks, structure, checklist
 scripts/make_checklist.py        checklist JSON -> validated, self-contained HTML page
 scripts/render_sheets.py         PDF pages -> contact sheets for visual inspection
 ```

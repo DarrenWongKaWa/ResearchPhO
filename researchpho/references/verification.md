@@ -21,6 +21,12 @@ It reports:
   a tag that does not directly follow a number. Untagged lines are valid and are reported as untagged;
 - **checklist** (`--checklist checklist.json`, or its HTML page): every scored question appears once in the exam segment
   with the same points, and every item a question needs is defined (errors);
+- **figures** (standards S4, S5): figures and questions per problem; warnings when a problem introduction has no
+  figure, when a part has no figure and refers to none, when a problem has more than two questions per figure, when
+  a figure is never referred to by `\ref` outside its own panel, and when a question that asks for a sketch, a
+  drawing or a plot refers to no figure (give it a template: empty axes or labelled points);
+- **reader gap** (`--reader-gap`, when the sources assume more than the reader knows): warnings when a problem has
+  no `\hint` or an introduction shorter than 100 words;
 - **answer leaks**: boxed answers from the solutions (`\boxed{...}`) that appear verbatim in the question
   booklet, and numbers with three or more significant digits from boxed answers (warnings: given data can look
   like an answer, and a statement the reader is asked to prove appears in both booklets by design);
