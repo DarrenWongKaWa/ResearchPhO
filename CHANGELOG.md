@@ -1,5 +1,41 @@
 # Changelog
 
+## 1.3.0 (2026-11-30)
+
+Exams now carry olympiad-style figures throughout, and sources far above the reader get explicit scaffolding. The
+deliverables, the standards S1-S8, the macros and the templates are unchanged; existing booklets still compile and
+pass without errors, with new warnings where figures, references or hints are missing.
+
+- **Why.** Step 7 said what a figure may show (the set-up, never the answer) but not how many figures an exam needs
+  or where. An exam with 3 figures for 29 questions passed every check, and undergraduate readers found it hard to
+  start: IPhO papers draw the apparatus, the geometry, the levels and the data of almost every part. The worked
+  example had learned this in its revision 4 ("16 set-up pictures"), but only the case study recorded it.
+- **Figure coverage.** Step 7 of `SKILL.md` and the Figures section of `references/booklet_layout.md` now require a
+  set-up or apparatus figure in every problem introduction, a figure in (or referred to by) every part that brings
+  in a new geometry, apparatus, level or band scheme, measurement or data set, and at most two questions per figure
+  (the worked example: 13 figures for 18 questions). They list the kinds of figure, ask for a `\ref` to every
+  figure, and ask for a template (empty axes, labelled points) for every question that asks for a sketch, a drawing
+  or a plot. Templates stay in the question paper; there is still no answer-sheet booklet.
+- **Checker.** `scripts/check_booklets.py` prints the figures and questions per problem and warns when a problem
+  introduction has no figure, a part has no figure and refers to none, a problem has more than two questions per
+  figure, a figure is never referred to outside its own panel, or a sketch, drawing or plot question refers to no
+  figure. The new option `--reader-gap` also warns when a problem has no `\hint` or an introduction shorter than 100
+  words.
+- **Reader gap.** `SKILL.md` ("Decide first") asks the author to list what the sources assume. When it goes beyond
+  the reader, for example a graduate textbook for an undergraduate, the author either agrees a different reader
+  with the user or gives every problem a background paragraph with a figure and at least one hint, and runs the
+  checker with `--reader-gap`. Two new pitfalls (11, 12) name both failures.
+- **Textbooks as sources.** New reference `references/textbook_sources.md`: a chapter map instead of a paper map,
+  how to choose the load-bearing sections, a register against overlap between exams from one book, exactly solvable
+  toy models, notation and copyright, and an optional map from a research text onto the book.
+- **Author checklist.** Three new checks in `assets/author_checklist.json`: figure coverage, figure references and
+  templates (step 7), reader gap (step 6).
+- **Examples.** The two examples are unchanged and predate these rules. `examples/mb1-fractional-pump` meets the
+  density rule (13 figures, 18 questions); the checker reports 8 figure warnings: 5 figures referred to by number in
+  the text instead of `\ref`, two parts without a figure and one introduction without one.
+  `examples/disorder-hall-pump` (9 figures, 33 questions) gets 10 figure warnings, including the density warning in
+  all three problems and two sketch questions without a template.
+
 ## 1.2.2 (2026-11-11)
 
 The frontmatter of `SKILL.md` is valid again, and a check keeps it valid. Nothing else in the skill changes: the

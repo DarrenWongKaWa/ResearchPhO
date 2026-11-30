@@ -147,9 +147,22 @@ look at it.
 
 - Question paper: set-up only, plain caption ("Figure 1.3. Centres of localized orbitals. ..."). No "the question
   asks" text, no answer curves.
+- Coverage: every problem introduction has at least one set-up or apparatus figure; every part that brings in a new
+  geometry, apparatus, level or band scheme, measurement or data set has its own figure, or refers to one; at most
+  two questions per figure in each problem (the worked example: 13 figures for 18 questions).
+- Kinds: apparatus and set-up; notation and geometry (coordinates, labelled lengths and angles); level and band
+  diagrams, with occupations where they matter; data (measured or computed curves that a question reads); process
+  diagrams (the diagrams of a calculation); templates.
+- Templates: a question that asks for a sketch, a drawing or a plot refers to a figure that gives its frame: empty
+  axes with labelled ticks, or labelled points to be joined. There is no answer-sheet booklet, so templates stay in
+  the question paper and the reader copies them onto plain sheets.
+- References: the text refers to every figure, `Fig.~\ref{fig:...}`, where it is first used.
 - Computed figures: generate data with a script that rewrites a marked block in the `.tex`
   (`% ==== BEGIN GENERATED FIGURE DATA ... END`), and state the scope in the caption.
 - Put a figure next to the text that first uses it; keep figure and caption in one unbreakable minipage.
+- `scripts/check_booklets.py` warns when a problem introduction has no figure, when a part has no figure and refers
+  to none, when a problem has more than two questions per figure, when a figure is never referred to, and when a
+  sketch, drawing or plot question refers to no figure.
 
 ## Page-break control
 

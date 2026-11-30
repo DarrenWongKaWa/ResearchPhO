@@ -10,10 +10,16 @@ Marking tags: a number in a \\marking line may be followed by (C) for a computat
 step, e.g. "Energy change: 0.45 (M). Integer threshold: 0.3 (C)." Untagged lines stay valid. When any tag is
 present, the modelling share of the tagged marks is reported per problem, with a warning below one half (S2, S3).
 
+Figures (S4, S5): per problem, the figures and the questions are counted. Warnings when a problem introduction has no
+figure, when a part has no figure and refers to none, when a problem has more than two questions per figure, when a
+figure is never referred to by \\ref outside its own panel, and when a question that asks for a sketch, a drawing
+or a plot refers to no figure. With --reader-gap: warnings when a problem has no \\hint or an introduction shorter
+than 100 words.
+
 Usage:
   python3 check_booklets.py questions.tex solutions.tex [--total 30] [--problem-total 10]
                             [--checklist checklist.json] [--forbid PHRASE ...]
-                            [--allow-frames]
+                            [--allow-frames] [--reader-gap]
 
 Exit code 1 if any ERROR is found. WARN lines need a human look.
 """
@@ -38,6 +44,11 @@ TAGGED_NUMBER = re.compile(r"(?<![\w.])(\d+\.\d+)(?![\w])(?:\s*\(([CM])\)(?=\s*(
 TAG = re.compile(r"\(([CM])\)")
 LABEL_AFTER = re.compile(r"\s+[A-Za-z]")
 MODELLING_SHARE_MIN = 0.5
+QUESTIONS_PER_FIGURE_MAX = 2.0
+READER_GAP_INTRO_WORDS = 100
+FIGURE_ENV = re.compile(r"\\begin\{(figpanel|figure)\}(.*?)\\end\{\1\}", re.S)
+FIGURE_REF = re.compile(r"\\(?:ref|cref|Cref|autoref)\{([^}]*)\}")
+SKETCH_WORDS = re.compile(r"\b(?:sketch|draw|plot)", re.I)
 GUIDE_BLOCK = re.compile(r'<script type="application/json" id="checklist-data">(.*?)</script>', re.S)
 
 
@@ -273,6 +284,52 @@ def problem_structure(body: str) -> list[str]:
     return notes
 
 
+def prose_words(text: str) -> int:
+    return len(re.sub(r"\$[^$]*\$|\\\[.*?\\\]|\\[a-zA-Z]+|[{}]", " ", text, flags=re.S).split())
+
+
+def figure_checks(body: str, reader_gap: bool) -> tuple[list[str], list[str]]:
+    """Standards S4/S5: figure coverage and figure references in the question paper; hints in reader-gap mode."""
+    report, notes = ["figures:"], []
+    panels = [(m.start(), m.end(), re.findall(r"\\label\{([^}]*)\}", m.group(2))) for m in FIGURE_ENV.finditer(body)]
+    figure_labels = {label for _, _, labels in panels for label in labels}
+    refs = [(m.start(), m.group(1)) for m in FIGURE_REF.finditer(body)]
+    for start, end, labels in panels:
+        for label in labels:
+            if not any(name == label and not start <= pos < end for pos, name in refs):
+                notes.append(f"WARN  figure '{label}' is never referred to in the text (add Fig.~\\ref{{{label}}} where it is first used)")
+    starts = [(m.start(), m.group(1).strip()) for m in re.finditer(r"\\problem\{([^}]*)\}", body)] or [(0, "1")]
+    for index, (start, number) in enumerate(starts):
+        stop = starts[index + 1][0] if index + 1 < len(starts) else len(body)
+        chunk = body[start:stop]
+        questions, _ = items(chunk, "problem", "question")
+        n_fig = len(FIGURE_ENV.findall(chunk))
+        report.append(f"  problem {number}: {n_fig} figure(s) for {len(questions)} question(s)")
+        if questions and (n_fig == 0 or len(questions) / n_fig > QUESTIONS_PER_FIGURE_MAX + 1e-9):
+            notes.append(f"WARN  problem {number}: {n_fig} figure(s) for {len(questions)} questions; aim for at most "
+                         f"{QUESTIONS_PER_FIGURE_MAX:g} questions per figure (set-up, levels, data, templates)")
+        parts = [(m.start(), m.group(1).strip()) for m in re.finditer(r"\\parttitle\{([^}]*)\}", chunk)]
+        intro = chunk[:parts[0][0]] if parts else chunk
+        if not FIGURE_ENV.search(intro):
+            notes.append(f"WARN  problem {number}: no figure in the introduction (show the set-up or the apparatus)")
+        for p_index, (p_start, part) in enumerate(parts):
+            p_text = chunk[p_start:parts[p_index + 1][0] if p_index + 1 < len(parts) else len(chunk)]
+            if not FIGURE_ENV.search(p_text) and not set(FIGURE_REF.findall(p_text)) & figure_labels:
+                notes.append(f"WARN  problem {number}, part {part}: no figure and no reference to one (does it bring "
+                             "in a new set-up, level scheme, measurement or data?)")
+        for question in questions:
+            if SKETCH_WORDS.search(strip_math(question.text)) and not FIGURE_REF.search(question.text):
+                notes.append(f"WARN  {question.key}: asks for a sketch, a drawing or a plot but refers to no figure "
+                             "(give a template: empty axes or labelled points)")
+        if reader_gap:
+            if "\\hint{" not in chunk:
+                notes.append(f"WARN  problem {number}: no \\hint (reader gap: give at least one per problem)")
+            if prose_words(intro) < READER_GAP_INTRO_WORDS:
+                notes.append(f"WARN  problem {number}: introduction shorter than {READER_GAP_INTRO_WORDS} words "
+                             "(reader gap: add a background paragraph)")
+    return report, notes
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("questions", type=Path)
@@ -283,6 +340,8 @@ def main() -> int:
     parser.add_argument("--problem-total", type=float, help="expected points of every problem (IPhO/APhO: 10)")
     parser.add_argument("--forbid", action="append", default=[], help="extra phrase that must not appear in questions")
     parser.add_argument("--allow-frames", action="store_true", help="do not flag status frames in the question paper")
+    parser.add_argument("--reader-gap", action="store_true",
+                        help="the sources assume more than the reader knows: require hints and background paragraphs")
     args = parser.parse_args()
 
     q_body = body_of(strip_comments(args.questions.read_text(encoding="utf-8")))
@@ -313,6 +372,8 @@ def main() -> int:
             notes.append(f"ERROR problem {number}: {declared:g} points, expected {args.problem_total:g}")
 
     notes += problem_structure(q_body)
+    figure_report, figure_notes = figure_checks(q_body, args.reader_gap)
+    notes += figure_notes
     sum_notes, tagged = marking_sums(s_body, s_items)
     notes += sum_notes
     share_report, share_notes = modelling_share(tagged, bool(s_problems))
@@ -334,7 +395,7 @@ def main() -> int:
 
     print(f"questions: {len(q_items)} scored items in {len(q_problems) or 1} problem(s), {total:g} points; "
           f"solutions: {len(s_items)} answers")
-    for line in share_report + ([guide_info] if guide_info else []):
+    for line in share_report + figure_report + ([guide_info] if guide_info else []):
         print(line)
     for line in notes:
         print(line)

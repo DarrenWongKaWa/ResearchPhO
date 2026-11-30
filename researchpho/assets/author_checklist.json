@@ -160,6 +160,21 @@
    "category": "check",
    "name": "Exactly three files in <PaperName>_RPhO/",
    "note": "questions.pdf, solutions.pdf, checklist.html; sources stay in the working folder"
+  },
+  "c-figure-coverage": {
+   "category": "check",
+   "name": "Figure coverage: a set-up figure in every problem introduction, a figure in or referred to by every part, at most two questions per figure",
+   "ref": "check_booklets.py"
+  },
+  "c-figure-refs": {
+   "category": "check",
+   "name": "Every figure is referred to from the text; every sketch, drawing or plot question has a template figure",
+   "ref": "check_booklets.py"
+  },
+  "c-reader-gap": {
+   "category": "check",
+   "name": "Reader gap decided: a different reader agreed, or a background paragraph with a figure and at least one hint per problem",
+   "ref": "SKILL.md, Decide first; check_booklets.py --reader-gap"
   }
  },
  "groups": [
@@ -221,14 +236,17 @@
      "needs": [
       "S3",
       "S4",
-      "c-cold"
+      "c-cold",
+      "c-reader-gap"
      ]
     },
     {
      "label": "Step 7",
      "title": "Draw the set-up figures",
      "needs": [
-      "c-figures"
+      "c-figures",
+      "c-figure-coverage",
+      "c-figure-refs"
      ]
     },
     {
