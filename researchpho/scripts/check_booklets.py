@@ -16,6 +16,10 @@ figure is never referred to by \\ref outside its own panel, and when a question 
 or a plot refers to no figure. With --reader-gap: warnings when a problem has no \\hint or an introduction shorter
 than 100 words.
 
+Design (D6, D7 of references/exemplars.md): per problem, the share of "show that" questions (warning above
+one half), the estimation, scaling or open-modelling questions (warning at zero), and a design commentary in the
+solutions (warning when missing).
+
 Usage:
   python3 check_booklets.py questions.tex solutions.tex [--total 30] [--problem-total 10]
                             [--checklist checklist.json] [--forbid PHRASE ...]
@@ -49,6 +53,10 @@ READER_GAP_INTRO_WORDS = 100
 FIGURE_ENV = re.compile(r"\\begin\{(figpanel|figure)\}(.*?)\\end\{\1\}", re.S)
 FIGURE_REF = re.compile(r"\\(?:ref|cref|Cref|autoref)\{([^}]*)\}")
 SKETCH_WORDS = re.compile(r"\b(?:sketch|draw|plot)", re.I)
+SHOW_THAT_SHARE_MAX = 0.5
+SHOW_THAT = re.compile(r"\b(?:show|prove|verify|check|confirm)\s+that\b", re.I)
+OPEN_MODELLING = re.compile(r"\b(?:estimat\w*|order[- ]of[- ]magnitude|scal(?:e|es|ing)\b|propose|suggest|devise|design)", re.I)
+DESIGN_COMMENTARY = re.compile(r"design\s+commentary", re.I)
 GUIDE_BLOCK = re.compile(r'<script type="application/json" id="checklist-data">(.*?)</script>', re.S)
 
 
@@ -330,6 +338,33 @@ def figure_checks(body: str, reader_gap: bool) -> tuple[list[str], list[str]]:
     return report, notes
 
 
+def design_checks(q_body: str, s_body: str) -> tuple[list[str], list[str]]:
+    """D6/D7: share of show-that questions, open-modelling questions, design commentary per problem."""
+    report, notes = ["design:"], []
+    q_starts = [(m.start(), m.group(1).strip()) for m in re.finditer(r"\\problem\{([^}]*)\}", q_body)] or [(0, "1")]
+    s_body = s_body.split("\\appendixstart")[0]
+    s_starts = [(m.start(), m.group(1).strip()) for m in re.finditer(r"\\problemsol\{([^}]*)\}", s_body)] or [(0, "1")]
+    s_chunks = {number: s_body[start:s_starts[i + 1][0] if i + 1 < len(s_starts) else len(s_body)]
+                for i, (start, number) in enumerate(s_starts)}
+    for index, (start, number) in enumerate(q_starts):
+        chunk = q_body[start:q_starts[index + 1][0] if index + 1 < len(q_starts) else len(q_body)]
+        questions, _ = items(chunk, "problem", "question")
+        texts = [strip_math(question.text) for question in questions]
+        n_show = sum(1 for text in texts if SHOW_THAT.search(text))
+        n_open = sum(1 for text in texts if OPEN_MODELLING.search(text))
+        commentary = bool(DESIGN_COMMENTARY.search(s_chunks.get(number, "")))
+        report.append(f"  problem {number}: {n_show}/{len(texts)} show-that, {n_open} estimation or open-modelling, "
+                      f"design commentary {'yes' if commentary else 'no'}")
+        if texts and n_show / len(texts) > SHOW_THAT_SHARE_MAX + 1e-9:
+            notes.append(f"WARN  problem {number}: {n_show} of {len(texts)} questions say 'show that'; let the reader model "
+                         "(D6: at most half)")
+        if texts and n_open == 0:
+            notes.append(f"WARN  problem {number}: no estimation, scaling or open-modelling question (D6)")
+        if not commentary:
+            notes.append(f"WARN  problem {number}: no design commentary in the solutions (D7)")
+    return report, notes
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("questions", type=Path)
@@ -374,6 +409,8 @@ def main() -> int:
     notes += problem_structure(q_body)
     figure_report, figure_notes = figure_checks(q_body, args.reader_gap)
     notes += figure_notes
+    design_report, design_notes = design_checks(q_body, s_body)
+    notes += design_notes
     sum_notes, tagged = marking_sums(s_body, s_items)
     notes += sum_notes
     share_report, share_notes = modelling_share(tagged, bool(s_problems))
@@ -395,7 +432,7 @@ def main() -> int:
 
     print(f"questions: {len(q_items)} scored items in {len(q_problems) or 1} problem(s), {total:g} points; "
           f"solutions: {len(s_items)} answers")
-    for line in share_report + figure_report + ([guide_info] if guide_info else []):
+    for line in share_report + figure_report + design_report + ([guide_info] if guide_info else []):
         print(line)
     for line in notes:
         print(line)

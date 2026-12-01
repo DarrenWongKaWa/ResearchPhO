@@ -175,6 +175,21 @@
    "category": "check",
    "name": "Reader gap decided: a different reader agreed, or a background paragraph with a figure and at least one hint per problem",
    "ref": "SKILL.md, Decide first; check_booklets.py --reader-gap"
+  },
+  "c-design-plan": {
+   "category": "check",
+   "name": "Design plan per problem: hook, data, landing number, misconception, reduction, closest exemplar (D1-D5)",
+   "ref": "references/exemplars.md"
+  },
+  "c-open-modelling": {
+   "category": "check",
+   "name": "At most half of each problem's questions say show that; at least one estimation, scaling or open-modelling question per problem (D6)",
+   "ref": "check_booklets.py"
+  },
+  "c-design-commentary": {
+   "category": "check",
+   "name": "Each problem's solutions end with a design commentary (D7)",
+   "ref": "check_booklets.py"
   }
  },
  "groups": [
@@ -220,7 +235,9 @@
      "title": "Write the questions",
      "needs": [
       "S2",
-      "c-questions"
+      "c-questions",
+      "c-design-plan",
+      "c-open-modelling"
      ]
     }
    ]
@@ -257,7 +274,8 @@
       "S3",
       "S5",
       "c-tags",
-      "c-toolbox"
+      "c-toolbox",
+      "c-design-commentary"
      ]
     },
     {
