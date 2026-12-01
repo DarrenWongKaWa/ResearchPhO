@@ -27,6 +27,9 @@ It reports:
   drawing or a plot refers to no figure (give it a template: empty axes or labelled points);
 - **reader gap** (`--reader-gap`, when the sources assume more than the reader knows): warnings when a problem has
   no `\hint` or an introduction shorter than 100 words;
+- **design** (D6, D7 in [exemplars](exemplars.md)): per problem, the share of questions that say "show that", "prove"
+  or "verify" (warning above one half), the number of estimation, scaling or open-modelling questions (warning at
+  zero), and whether the solutions contain a design commentary (warning when missing);
 - **answer leaks**: boxed answers from the solutions (`\boxed{...}`) that appear verbatim in the question
   booklet, and numbers with three or more significant digits from boxed answers (warnings: given data can look
   like an answer, and a statement the reader is asked to prove appears in both booklets by design);

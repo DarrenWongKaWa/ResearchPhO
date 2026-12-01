@@ -45,7 +45,10 @@ Nothing else: no status frames, source boxes, scope lines, hand-offs, reading ma
    A piece that mixes both is split into two numbers, or tagged by its larger part. More than half of each problem's
    marks go to (M) (S2, S3); `check_booklets.py` reports the share and warns below one half. When a problem holds a
    pure derivation (a proof reconstruction), give that question a last part that asks what the result establishes
-   and what it does not, instead of inflating the (M) share elsewhere.
+   and what it does not, instead of inflating the (M) share elsewhere. End each problem with
+   `\smallheading{Design commentary}` and one short paragraph (D7 in [exemplars](exemplars.md)): the hook, the
+   landing number and how it compares with the source, the misconception it defeats, the reduction it uses, and
+   the data it reads.
 3. `\appendixstart` (SA-): Appendix A paper map (what each paper answers, the language map, the chain of objects
    with each arrow labelled D, O-calc or O-theory, and the open-link table: link, kind, closest existing theory,
    failing hypothesis or closing calculation, shared gap); Appendix B

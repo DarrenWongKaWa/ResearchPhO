@@ -1,5 +1,35 @@
 # Changelog
 
+## 1.4.0 (2026-11-30)
+
+ResearchPhO exams are learning material, not a competition: the olympiad format keeps the quality, and what decides a
+problem is what it teaches and how. This release turns the design of the best IPhO and APhO problems into rules,
+references and checks. The deliverables, the standards S1-S8, the macros and the templates are unchanged; existing
+booklets compile and pass without errors, with new warnings where the design principles are missing.
+
+- **Design principles D1-D7** (`SKILL.md`, new section): a story hook (D1), real data read with the model (D2), a
+  landing number compared with the source (D3), a targeted misconception (D4), a named reduction of physics beyond
+  the reader (D5), room for the reader to model, with at most half of the questions saying "show that" and at least
+  one estimation or open-modelling question (D6), and a design commentary at the end of each problem's solutions
+  (D7). Step 5 plans D1-D6 per problem next to the closest exemplar; step 8 writes D7. Two new pitfalls (13, 14).
+- **Purpose** (`SKILL.md`, "Decide first"): learning material by default; the time limit and any ranking are
+  optional, and every step stays reachable.
+- **Exemplar library** (new `references/exemplars.md`): the principles with their sources, seven reduction
+  techniques, and 18 analysed problems from IPhO 2012, 2016, 2018, 2019, 2022, 2023 and 2025 and from APhO 2019
+  and the 22nd APhO, with links to the official booklets or public mirrors, and how to use them in steps 4, 5 and
+  8. The library stores links and analysis only, no problem texts.
+- **Checker**: `scripts/check_booklets.py` reports per problem the share of "show that" questions, the estimation
+  and open-modelling questions, and whether the solutions contain a design commentary; it warns above one half, at
+  zero, and when the commentary is missing.
+- **Layout, verification, textbook sources**: the design commentary in the solutions layout; the new checker report
+  in `references/verification.md`; toy models of textbook sources named as reductions.
+- **Author checklist**: new checks `c-design-plan`, `c-open-modelling` (step 5) and `c-design-commentary` (step 8).
+- **Examples and earlier exams**: the two examples predate the principles. The checker finds no estimation question
+  in any problem of `examples/mb1-fractional-pump` and 7 "show that" questions out of 12 in problem 2 of
+  `examples/disorder-hall-pump`; neither has a design commentary. Three exams built with 1.3.0 from a graduate
+  textbook have 30 to 100% "show that" questions per problem and almost no estimation questions, which is the
+  guided-derivation failure that D6 names.
+
 ## 1.3.0 (2026-11-30)
 
 Exams now carry olympiad-style figures throughout, and sources far above the reader get explicit scaffolding. The

@@ -5,7 +5,7 @@ description: ResearchPhO - learn research papers from outside your field by turn
 
 # ResearchPhO: learn papers from outside your field by solving them
 
-Version 1.3.0.
+Version 1.4.0.
 
 Papers from another field are hard to read mostly because of their language, not their physics. A term such as
 "flavor", "horizontal generator" or "prethermal" often names something the reader already knows under another name.
@@ -58,12 +58,31 @@ Details and sources: [olympiad formats](references/olympiad_formats.md).
    first use: "localized orbitals built from the Bloch states (Wannier orbitals)". The reader then recognizes the
    term when reading the paper. The full language map goes to Appendix A.
 
+## Design principles from excellent olympiad problems
+
+The best IPhO and APhO problems teach well for reasons that can be copied. Plan them for every problem (step 5);
+the exemplars, with links and analysis, are in [exemplars](references/exemplars.md).
+
+- **D1 Story hook**: the introduction opens with a real object, device or phenomenon and an open question about it.
+- **D2 Real data**: for a paper source, a late part reads the paper's data (a figure or a table) with the model
+  built in the earlier parts.
+- **D3 Landing number**: every problem lands on a number that the solutions compare with the source or the frontier
+  value.
+- **D4 Targeted misconception**: every problem defeats at least one common misconception.
+- **D5 Reduction**: physics beyond the reader is replaced by a solvable proxy (lower the theory, lower the
+  dimension, a mechanical analogue, a linearized model, scaling, a given result, one step of a large facility),
+  and the solutions name the replacement.
+- **D6 Let the reader model**: at most half of each problem's questions say "show that"; every problem has an
+  estimation, scaling or open-modelling question.
+- **D7 Design commentary**: the solutions end each problem with a short commentary on D1-D5.
+
 ## Decide first (ask only what you cannot infer)
 
 | Choice | Default |
 | --- | --- |
 | Reader | an undergraduate who knows the four core physics courses and their mathematics (linear algebra, calculus, Fourier series, complex numbers); see the reader gap below |
 | Size | full exam: 3 problems x 10 points, 5 hours; quick version: 1 problem, 10 points |
+| Purpose | learning material: the exam format keeps the quality; the time limit and any ranking are optional, and every step stays reachable |
 | Language | the user's language for the booklets; keep symbols and labels identical across translations |
 | Sources | list them; anything unpublished stays out of public outputs; a textbook or lecture notes: see [textbook sources](references/textbook_sources.md) |
 
@@ -90,7 +109,9 @@ with `scripts/check_booklets.py --reader-gap`.
 5. **Write the questions.** One verb each (Find, Prove, Show, Evaluate, Explain), a checkable answer, 0.2-2.5 points.
    Archetypes: modelling, bookkeeping, exact identity, solvable toy model, counterexample, bound chain, data
    interpretation, decision rule, synthesis. Every problem has modelling questions (S2); a pure derivation gets a last
-   part that asks what the result establishes and what it does not. Check the mathematics budget (S3).
+   part that asks what the result establishes and what it does not. Check the mathematics budget (S3). Before
+   writing, plan per problem the hook, the data, the landing number, the misconception, the reduction and the
+   estimation or open-modelling question (D1-D6), next to the closest exemplar.
 6. **Write each introduction and its "Useful information"**, ending with the question the paper answers. Exit: a
    **cold read**: a fresh agent reads one problem and lists (a) every term, symbol or number it cannot interpret,
    (b) every step blocked by mathematics that is not provided, (c) the question the paper answers, in its own words.
@@ -105,8 +126,9 @@ with `scripts/check_booklets.py --reader-gap`.
    to every figure from the text with `Fig.~\ref{...}`. Exit: the figure lines of the checker show no warning.
    See [booklet layout](references/booklet_layout.md).
 8. **Write solutions and marking**; box final answers; marking lines add up to the points; tag each number (C) or
-   (M), with more than half of each problem in (M). Move every scope note, open condition, source remark and
-   research-plan item into Appendices A-D. Write Appendix E, the toolbox.
+   (M), with more than half of each problem in (M). End each problem with its design commentary (D7). Move every
+   scope note, open condition, source remark and research-plan item into Appendices A-D. Write Appendix E, the
+   toolbox.
 9. **Write the checklist** `checklist.json`: per question, the tools and modelling ideas beyond the reader's level
    (title, one short note, one reference with a link); then the research segment (the chain of objects and its open
    links). Build it with `scripts/make_checklist.py checklist.json checklist.html`. See
@@ -135,6 +157,10 @@ with `scripts/check_booklets.py --reader-gap`.
     that asks for a sketch without a template. The checker counts figures per problem and per part.
 12. A source far above the reader, such as a graduate textbook, written up like a paper from a neighbouring field:
     no background paragraphs, no hints. Apply the reader-gap rules.
+13. A guided derivation: question after question says "show that", and the reader follows the source instead of
+    modelling (D6). The checker reports the share per problem.
+14. A problem that ends in a formula with nothing to compare: no landing number, no data, no comparison with the
+    source (D2, D3).
 
 ## Helping a reader who solves the exam
 
@@ -159,12 +185,13 @@ references/verification.md       checker, marking tags, cold read, trial solve, 
 references/proposal_mode.md      proposal -> chain -> register -> synthesis question
 references/tutor_mode.md         helping a reader while they solve: hints, notation rules, misreadings
 references/textbook_sources.md   textbooks and lecture notes as sources: chapter map, overlap register, copyright
+references/exemplars.md          design principles D1-D7, reduction techniques, exemplar IPhO/APhO problems with links
 references/case_study_mb1.md     how the worked example was built, revision by revision
 assets/questions_template.tex    strict IPhO/APhO question paper (3 problems x 10 points)
 assets/solutions_template.tex    solutions, (C)/(M)-tagged marking scheme, Appendices A-D, toolbox Appendix E
 assets/checklist_template.html   the checklist page (data-driven, self-contained, light and dark, phone width)
 assets/author_checklist.json     optional author checklist: workflow steps, standards S1-S8, checks
-scripts/check_booklets.py        labels, points, marking sums, modelling share, figures, hints, leaks, structure, checklist
+scripts/check_booklets.py        labels, points, marking sums, modelling share, figures, hints, design, leaks, checklist
 scripts/make_checklist.py        checklist JSON -> validated, self-contained HTML page
 scripts/render_sheets.py         PDF pages -> contact sheets for visual inspection
 ```

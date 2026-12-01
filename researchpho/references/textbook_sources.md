@@ -22,7 +22,8 @@ changes below. The workflow, the standards S1-S8, the macros and the three deliv
    No question repeats an earlier one; an earlier result may be given under "Useful information".
 3. Prefer exactly solvable toy models: a single mode, a two-level system, an atom without hopping, a
    zero-dimensional integral, an infinite-range model. Every approximate answer can then be checked against the
-   exact one, by the reader and by the answer script.
+   exact one, by the reader and by the answer script. These toy models are reductions in the sense of D5 in
+   [exemplars](exemplars.md); the design principles D1-D7 apply to textbook sources as well.
 
 ## Notation and copyright
 
