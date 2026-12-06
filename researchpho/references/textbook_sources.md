@@ -1,7 +1,7 @@
 # Textbooks and lecture notes as sources
 
 ResearchPhO was built for research papers. A textbook chapter or a set of lecture notes works as well, with the
-changes below. The workflow, the standards S1-S8, the macros and the three deliverables stay the same.
+changes below. The workflow, the standards S1-S8, the macros and the deliverables stay the same.
 
 ## What changes
 
@@ -42,4 +42,4 @@ the reader and give every problem a background paragraph with a figure in its in
 
 A reader who studies a book for a research project profits from a short map: each step of the research text, the
 book section behind it, one key formula of that section with its equation number, and whether the research text
-already uses it or will need it next. Keep it to a few pages; it is not one of the three deliverables.
+already uses it or will need it next. Keep it to a few pages; it is not one of the deliverables.

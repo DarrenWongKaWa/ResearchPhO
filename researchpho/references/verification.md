@@ -5,8 +5,8 @@ A booklet is finished only when four kinds of check pass. Record their output ne
 ## 1. Document checker
 
 ```bash
-python3 scripts/check_booklets.py questions.tex solutions.tex \
-    --total 30 --problem-total 10 --checklist checklist.json --forbid "200T"
+python3 scripts/check_booklets.py <topic>-question.tex <topic>-sol.tex \
+    --total 30 --problem-total 10 --checklist <topic>-checklist.json --forbid "200T"
 ```
 
 It reports:
@@ -19,7 +19,7 @@ It reports:
 - **modelling share** (standards S2, S3): when marking numbers carry tags, "0.45 (M)" or "0.3 (C)", the marks per
   problem by tag and the modelling share of the tagged marks; a warning when it is below one half, and a warning for
   a tag that does not directly follow a number. Untagged lines are valid and are reported as untagged;
-- **checklist** (`--checklist checklist.json`, or its HTML page): every scored question appears once in the exam segment
+- **checklist** (`--checklist <topic>-checklist.json`, or its HTML page): every scored question appears once in the exam segment
   with the same points, and every item a question needs is defined (errors);
 - **figures** (standards S4, S5): figures and questions per problem; warnings when a problem introduction has no
   figure, when a part has no figure and refers to none, when a problem has more than two questions per figure, when
@@ -27,9 +27,23 @@ It reports:
   drawing or a plot refers to no figure (give it a template: empty axes or labelled points);
 - **reader gap** (`--reader-gap`, when the sources assume more than the reader knows): warnings when a problem has
   no `\hint` or an introduction shorter than 100 words;
-- **design** (D6, D7 in [exemplars](exemplars.md)): per problem, the share of questions that say "show that", "prove"
-  or "verify" (warning above one half), the number of estimation, scaling or open-modelling questions (warning at
-  zero), and whether the solutions contain a design commentary (warning when missing);
+- **design** (D1, D6, D7 in [exemplars](exemplars.md)): per problem, the share of questions that say "show that",
+  "prove" or "verify" (warning above one half), the number of estimation, scaling or open-modelling questions
+  (warning at zero), whether the solutions contain a design commentary (warning when missing), and the hook reach
+  that the commentary states: the questions that use the hook, the parts they belong to and the parts that are
+  bridged. Warnings when the commentary states no reach, when the reach cites a label that is not a question of
+  the problem, when a part is neither used nor bridged, when fewer than two questions use the hook, and when more
+  parts are bridged than use it. The checker reads the sentence that starts with "Hook reach"; it cannot judge
+  whether the bridge sentence stands in the question paper, which the cold read checks;
+- **file names and sources**: warnings when the two sources are not named `<topic>-question.tex` and
+  `<topic>-sol.tex` with one `<topic>` of letters and digits, when the checklist is not named
+  `<topic>-checklist.json` or `.html`, and when a source reads another file (`\input`, `\include`,
+  `\includegraphics`, a bibliography file, a data file read by pgfplots): the sources are deliverables and compile
+  on their own;
+- **deliverables** (`--deliverables <topic>_RPhO`, at delivery): the folder has this name and holds the five files
+  and nothing else; its two sources are identical to the checked ones and its two PDFs to the PDFs next to them;
+  its checklist page lists every scored question with the same points (errors); a PDF older than its source
+  (warning: compile again);
 - **answer leaks**: boxed answers from the solutions (`\boxed{...}`) that appear verbatim in the question
   booklet, and numbers with three or more significant digits from boxed answers (warnings: given data can look
   like an answer, and a statement the reader is asked to prove appears in both booklets by design);
@@ -43,9 +57,11 @@ It reports:
 
 Give one problem at a time to a fresh agent that has not seen the papers: "Do not solve the problem. List (a)
 every term, symbol, number or assumption you cannot interpret from this text alone; (b) every step that needs
-mathematics not provided in the text; (c) in your own words, the question this problem says the paper answers."
-Fix (a) with the language map and definitions at first use, (b) with "Useful information", target results or
-hints, and (c) by rewriting the end of the introduction. Record the final cold-read output with the booklets.
+mathematics not provided in the text; (c) in your own words, the question this problem says the paper answers;
+(d) for each part, what the part has to do with the object or phenomenon of the introduction, quoting the sentence
+that says so." Fix (a) with the language map and definitions at first use, (b) with "Useful information", target
+results or hints, (c) by rewriting the end of the introduction, and (d) with a bridge sentence at the start of the
+part (D1, hook reach). Record the final cold-read output with the booklets.
 
 ## 1c. Trial solve (after the cold read)
 
@@ -95,7 +111,7 @@ the label map and the listed edits, so that a "relabel-only" change is proved to
 ## 4. Visual check
 
 ```bash
-python3 scripts/render_sheets.py questions.pdf sheets/ --dpi 45 --cols 8 --rows 2
+python3 scripts/render_sheets.py <topic>-question.pdf sheets/ --dpi 45 --cols 8 --rows 2
 ```
 
 Look at every sheet: half-empty pages, split boxes, headings at the bottom of a page, overlapping labels in

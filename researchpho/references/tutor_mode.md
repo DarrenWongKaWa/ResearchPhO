@@ -50,6 +50,10 @@ Keep the card private until it is needed. Show one field at a time, when the rea
    answers.
 9. **Prerequisites on request.** When the reader asks "what do I need to know for this?", show the checklist, or
    the items of the current question from it.
+10. **The story question.** When the reader asks what the story of the introduction has to do with a part, answer
+    from the hook reach in the design commentary: which questions use the hook's object, and the bridge sentence
+    of every other part, with its equation. If the question paper has no bridge sentence for that part, the paper
+    has a defect: give the relation, and add the sentence to the paper.
 
 ## 3. Preparing the cards
 

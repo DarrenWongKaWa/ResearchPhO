@@ -16,14 +16,26 @@ figure is never referred to by \\ref outside its own panel, and when a question 
 or a plot refers to no figure. With --reader-gap: warnings when a problem has no \\hint or an introduction shorter
 than 100 words.
 
-Design (D6, D7 of references/exemplars.md): per problem, the share of "show that" questions (warning above
-one half), the estimation, scaling or open-modelling questions (warning at zero), and a design commentary in the
-solutions (warning when missing).
+Design (D1, D6, D7 of references/exemplars.md): per problem, the share of "show that" questions (warning above
+one half), the estimation, scaling or open-modelling questions (warning at zero), a design commentary in the
+solutions (warning when missing), and the hook reach stated in that commentary, for example
+"Hook reach: used in A.4 and B.4; bridged in Parts C and D". Warnings when the reach is not stated, when it cites a
+label that is not a question of the problem, when a part is neither used nor bridged, when fewer than two questions
+use the hook, and when more parts are bridged than use it.
+
+File names: the sources are named <topic>-question.tex and <topic>-sol.tex, the checklist <topic>-checklist.json or
+.html, with one <topic> of letters and digits (warnings). The sources are deliverables and compile on their own:
+warnings for \\input, \\include, \\includegraphics, a bibliography file and data files read by pgfplots.
+
+Deliverables (--deliverables FOLDER): the folder is named <topic>_RPhO and holds exactly <topic>-question.pdf,
+<topic>-question.tex, <topic>-sol.pdf, <topic>-sol.tex and <topic>-checklist.html; the two sources are identical to
+the checked ones, the PDFs to those next to the checked sources, and the checklist page lists every scored question
+with the same points (errors).
 
 Usage:
-  python3 check_booklets.py questions.tex solutions.tex [--total 30] [--problem-total 10]
-                            [--checklist checklist.json] [--forbid PHRASE ...]
-                            [--allow-frames] [--reader-gap]
+  python3 check_booklets.py <topic>-question.tex <topic>-sol.tex [--total 30] [--problem-total 10]
+                            [--checklist <topic>-checklist.json] [--deliverables <topic>_RPhO]
+                            [--forbid PHRASE ...] [--allow-frames] [--reader-gap]
 
 Exit code 1 if any ERROR is found. WARN lines need a human look.
 """
@@ -57,6 +69,26 @@ SHOW_THAT_SHARE_MAX = 0.5
 SHOW_THAT = re.compile(r"\b(?:show|prove|verify|check|confirm)\s+that\b", re.I)
 OPEN_MODELLING = re.compile(r"\b(?:estimat\w*|order[- ]of[- ]magnitude|scal(?:e|es|ing)\b|propose|suggest|devise|design)", re.I)
 DESIGN_COMMENTARY = re.compile(r"design\s+commentary", re.I)
+# D1: the hook reach, one sentence of the design commentary: "Hook reach: used in A.4 and B.4; bridged in Parts C and D"
+HOOK_REACH = re.compile(r"hook\s+reach\b", re.I)
+# the statement is one sentence: it ends at the next item of the commentary, at the end of the paragraph, or at a
+# full stop outside round brackets that is followed by a capital letter or a command
+HOOK_REACH_END = re.compile(r"\\(?:emph|textit|textbf)\{[^{}]*\}\s*:|\n\s*\n"
+                            r"|\\(?:smallheading|soltitle|parttitle|problemsol)\b")
+SENTENCE_END = re.compile(r"\.\s+(?=[A-Z\\])")
+HOOK_BRIDGED = re.compile(r"\bbridg", re.I)
+HOOK_USES_MIN = 2
+REACH_LABEL = re.compile(r"(?<![\w.])(?:(\d+)\.)?([A-Z])\.(\d+)(?!\d)")
+REACH_PARTS = re.compile(r"\bParts?\s+([A-Z]\b(?:\s*(?:,|to|--?-?|\u2013|\u2014)?\s*(?:and\s+|or\s+)?[A-Z]\b)*)")
+REACH_TOKEN = re.compile(r"[A-Z]\b|\bto\b|--?-?|\u2013|\u2014")
+# deliverable names: <topic>-question.tex, <topic>-sol.tex, <topic>-checklist.json/.html in <topic>_RPhO/
+TOPIC = r"(?P<topic>[^\W_]+)"
+NAME_QUESTION = re.compile(TOPIC + r"-question")
+NAME_SOLUTIONS = re.compile(TOPIC + r"-sol")
+NAME_CHECKLIST = re.compile(TOPIC + r"-checklist")
+EXTERNAL_FILE = re.compile(r"\\(?:input|include|includegraphics|bibliography|addbibresource|import|subfile|"
+                           r"verbatiminput|lstinputlisting|pgfplotstableread)\b"
+                           r"|\btable\s*(?:\[[^\]]*\])?\s*\{[^{}]*\.(?:dat|csv|tsv|txt)\}")
 GUIDE_BLOCK = re.compile(r'<script type="application/json" id="checklist-data">(.*?)</script>', re.S)
 
 
@@ -338,8 +370,104 @@ def figure_checks(body: str, reader_gap: bool) -> tuple[list[str], list[str]]:
     return report, notes
 
 
+def part_letters(text: str) -> set[str]:
+    """Part letters named in a text: "Part C", "Parts A and B", "Parts B, C and D", "Parts A--C", "Parts A to C"."""
+    found: set[str] = set()
+    for match in REACH_PARTS.finditer(text):
+        previous, in_range = "", False
+        for token in REACH_TOKEN.findall(match.group(1)):
+            if len(token) == 1 and token.isupper():
+                if in_range and previous:
+                    found.update(chr(code) for code in range(ord(previous), ord(token) + 1))
+                found.add(token)
+                previous, in_range = token, False
+            else:
+                in_range = True
+    return found
+
+
+def without_parentheses(text: str) -> str:
+    """The text without its remarks in round brackets, which explain a relation and may mention other parts."""
+    previous = None
+    while previous != text:
+        previous, text = text, re.sub(r"\([^()]*\)", " ", text)
+    return text
+
+
+def in_parentheses(text: str, position: int) -> bool:
+    """True when the position lies inside a remark in round brackets."""
+    return text.count("(", 0, position) > text.count(")", 0, position)
+
+
+def reach_statement(text: str) -> str:
+    """The hook-reach statement at the start of a text: one sentence. A full stop inside round brackets does not
+    end it, so a remark may say "(cf. Fig. 1.2)"."""
+    end = HOOK_REACH_END.search(text)
+    text = text[:end.start()] if end else text
+    for stop in SENTENCE_END.finditer(text):
+        if not in_parentheses(text, stop.start()):
+            return text[:stop.start()]
+    return text
+
+
+def hook_reach(commentary: str, number: str, labels: set[str], parts: list[str]) -> tuple[str, list[str]]:
+    """D1: the hook reach stated in a problem's design commentary, checked against its questions and parts.
+
+    The statement runs from "Hook reach" to the end of its sentence or to the next item of the commentary. Before
+    the word "bridged" it cites the questions that use the hook (their parts count as used); after it, the parts that
+    are only bridged to the hook. Remarks stand in round brackets. Part letters inside them are not counted
+    ("(the field of Part D)" names no reach), and the word "bridged" inside them does not divide the statement.
+    labels are the question labels of the problem without its number ("A.4"); parts are its part letters."""
+    found = HOOK_REACH.search(commentary)
+    if not found:
+        return "not stated", [f"WARN  problem {number}: the design commentary states no hook reach "
+                              "(D1; write 'Hook reach: used in A.1 and B.2; bridged in Part C')"]
+    statement = reach_statement(strip_math(commentary[found.end():])).replace("~", " ")
+    cut = next((word for word in HOOK_BRIDGED.finditer(statement) if not in_parentheses(statement, word.start())), None)
+    used_text, bridged_text = (statement[:cut.start()], statement[cut.start():]) if cut else (statement, "")
+    notes: list[str] = []
+
+    def cited(text: str) -> set[str]:
+        good = set()
+        for prefix, letter, digits in REACH_LABEL.findall(text):
+            label = f"{letter}.{digits}"
+            if (prefix and prefix != number) or label not in labels:
+                notes.append(f"WARN  problem {number}: the hook reach cites {prefix + '.' if prefix else ''}{label}, "
+                             "which is not a question of this problem")
+            else:
+                good.add(label)
+        return good
+
+    used = cited(used_text)
+    used_parts = {label.split(".")[0] for label in used} | part_letters(without_parentheses(used_text))
+    if re.search(r"\b(?:all|every)\s+(?:the\s+)?parts?\b", used_text, re.I):
+        used_parts |= set(parts)
+    cited(bridged_text)  # labels after "bridged" are checked; only those outside round brackets name a part
+    bridged_plain = without_parentheses(bridged_text)
+    bridged_parts = ({letter for _, letter, _ in REACH_LABEL.findall(bridged_plain)} | part_letters(bridged_plain))
+    bridged_parts -= used_parts
+    for part in parts:
+        if part not in used_parts and part not in bridged_parts:
+            notes.append(f"WARN  problem {number}, part {part}: the hook reach names it neither as used nor as "
+                         "bridged (D1: a part uses the hook or opens with a bridge sentence)")
+    unknown = sorted((used_parts | bridged_parts) - set(parts)) if parts else []
+    if unknown:
+        notes.append(f"WARN  problem {number}: the hook reach names part(s) {', '.join(unknown)}, which the problem "
+                     "does not have")
+    if len(used) < HOOK_USES_MIN:
+        notes.append(f"WARN  problem {number}: {len(used)} question(s) cited as using the hook; a hook that fewer than "
+                     f"{HOOK_USES_MIN} questions use is decoration (D1)")
+    if len(bridged_parts) > len(used_parts):
+        notes.append(f"WARN  problem {number}: {len(bridged_parts)} part(s) are bridged and {len(used_parts)} use the "
+                     "hook; choose a hook that is closer to the problem (D1)")
+    summary = f"used in {len(used)} question(s), part(s) {', '.join(sorted(used_parts)) or 'none'}"
+    if bridged_parts:
+        summary += f", bridged {', '.join(sorted(bridged_parts))}"
+    return summary, list(dict.fromkeys(notes))
+
+
 def design_checks(q_body: str, s_body: str) -> tuple[list[str], list[str]]:
-    """D6/D7: share of show-that questions, open-modelling questions, design commentary per problem."""
+    """D1/D6/D7: show-that share, open-modelling questions, design commentary and its hook reach per problem."""
     report, notes = ["design:"], []
     q_starts = [(m.start(), m.group(1).strip()) for m in re.finditer(r"\\problem\{([^}]*)\}", q_body)] or [(0, "1")]
     s_body = s_body.split("\\appendixstart")[0]
@@ -352,9 +480,16 @@ def design_checks(q_body: str, s_body: str) -> tuple[list[str], list[str]]:
         texts = [strip_math(question.text) for question in questions]
         n_show = sum(1 for text in texts if SHOW_THAT.search(text))
         n_open = sum(1 for text in texts if OPEN_MODELLING.search(text))
-        commentary = bool(DESIGN_COMMENTARY.search(s_chunks.get(number, "")))
+        s_chunk = s_chunks.get(number, "")
+        headings = list(DESIGN_COMMENTARY.finditer(s_chunk))
+        commentary = bool(headings)
+        reach, reach_notes = "", []
+        if commentary:
+            labels = {q.key.split(".", 1)[1] if q.key.startswith(number + ".") else q.key for q in questions}
+            parts = [m.group(1).strip() for m in re.finditer(r"\\parttitle\{([^}]*)\}", chunk)]
+            reach, reach_notes = hook_reach(s_chunk[headings[-1].end():], number, labels, parts)
         report.append(f"  problem {number}: {n_show}/{len(texts)} show-that, {n_open} estimation or open-modelling, "
-                      f"design commentary {'yes' if commentary else 'no'}")
+                      f"design commentary {'yes' if commentary else 'no'}" + (f", hook reach: {reach}" if reach else ""))
         if texts and n_show / len(texts) > SHOW_THAT_SHARE_MAX + 1e-9:
             notes.append(f"WARN  problem {number}: {n_show} of {len(texts)} questions say 'show that'; let the reader model "
                          "(D6: at most half)")
@@ -362,7 +497,70 @@ def design_checks(q_body: str, s_body: str) -> tuple[list[str], list[str]]:
             notes.append(f"WARN  problem {number}: no estimation, scaling or open-modelling question (D6)")
         if not commentary:
             notes.append(f"WARN  problem {number}: no design commentary in the solutions (D7)")
+        notes += reach_notes
     return report, notes
+
+
+def name_checks(questions: Path, solutions: Path, checklist: Path | None) -> tuple[str | None, list[str]]:
+    """Deliverable names: <topic>-question.tex, <topic>-sol.tex, <topic>-checklist.json or .html, with one topic.
+
+    Returns the topic, or None when the two sources do not share one."""
+    q_name, s_name = NAME_QUESTION.fullmatch(questions.stem), NAME_SOLUTIONS.fullmatch(solutions.stem)
+    if not q_name or not s_name or q_name.group("topic") != s_name.group("topic"):
+        return None, [f"WARN  file names {questions.name} and {solutions.name}: name the sources <topic>-question.tex "
+                      "and <topic>-sol.tex, with one <topic> of letters and digits (MultiBandPumps-question.tex)"]
+    topic = q_name.group("topic")
+    notes = []
+    if checklist is not None:
+        c_name = NAME_CHECKLIST.fullmatch(checklist.stem)
+        if not c_name or c_name.group("topic") != topic:
+            notes.append(f"WARN  file name {checklist.name}: name the checklist {topic}-checklist.json "
+                         f"(its page: {topic}-checklist.html)")
+    return topic, notes
+
+
+def external_files(name: str, tex: str) -> list[str]:
+    """The sources are deliverables: each compiles on its own, without other local files."""
+    commands = sorted({match.group(0).split("{")[0].split("[")[0].strip() for match in EXTERNAL_FILE.finditer(tex)})
+    return [f"WARN  {name}: {command} reads another file; the source is a deliverable and must compile on its own"
+            for command in commands]
+
+
+def deliverable_checks(folder: Path, questions: Path, solutions: Path, topic: str | None,
+                       q_points: dict[str, float]) -> tuple[str, list[str]]:
+    """The folder <topic>_RPhO holds the five deliverables and nothing else, identical to the checked files."""
+    if not folder.is_dir():
+        return "", [f"ERROR deliverables: {folder} is not a folder"]
+    if topic is None:
+        return "", ["ERROR deliverables: name the sources <topic>-question.tex and <topic>-sol.tex first"]
+    notes = []
+    folder_name = folder.resolve().name
+    if folder_name != f"{topic}_RPhO":
+        notes.append(f"ERROR deliverables: the folder is named {folder_name}, expected {topic}_RPhO")
+    expected = [f"{topic}-question.pdf", f"{topic}-question.tex", f"{topic}-sol.pdf", f"{topic}-sol.tex",
+                f"{topic}-checklist.html"]
+    present = sorted(entry.name for entry in folder.iterdir() if not entry.name.startswith("."))
+    notes += [f"ERROR deliverables: {name} is missing" for name in expected if name not in present]
+    notes += [f"ERROR deliverables: {name} does not belong in {topic}_RPhO (five files, nothing else)"
+              for name in present if name not in expected]
+    for source in (questions, solutions):
+        in_place = source.resolve().parent == folder.resolve()
+        pdf = source.with_suffix(".pdf")
+        for built, kind in ((source, "the checked source"), (pdf, f"{pdf.name} next to the checked source")):
+            copy = folder / built.name
+            if not copy.is_file() or in_place:
+                continue
+            if not built.is_file():
+                notes.append(f"WARN  deliverables: no {built.name} next to the checked source; compile there, then copy")
+            elif copy.read_bytes() != built.read_bytes():
+                notes.append(f"ERROR deliverables: {copy.name} differs from {kind}; copy it again")
+        if not in_place and pdf.is_file() and pdf.stat().st_mtime < source.stat().st_mtime:
+            notes.append(f"WARN  {pdf.name} is older than {source.name}: compile twice, then copy both")
+    page = folder / f"{topic}-checklist.html"
+    if page.is_file():
+        notes += [note.replace("checklist", "deliverables: checklist", 1) for note in guide_checks(page, q_points)[1]]
+    state = "differ from the checked files" if any(note.startswith("ERROR") for note in notes) else "as checked"
+    return f"deliverables: {folder_name}, {len(present)} file(s), {state}", notes
 
 
 def main() -> int:
@@ -377,10 +575,13 @@ def main() -> int:
     parser.add_argument("--allow-frames", action="store_true", help="do not flag status frames in the question paper")
     parser.add_argument("--reader-gap", action="store_true",
                         help="the sources assume more than the reader knows: require hints and background paragraphs")
+    parser.add_argument("--deliverables", type=Path, metavar="FOLDER",
+                        help="the deliverable folder <topic>_RPhO: five files, identical to the checked ones")
     args = parser.parse_args()
 
-    q_body = body_of(strip_comments(args.questions.read_text(encoding="utf-8")))
-    s_body = body_of(strip_comments(args.solutions.read_text(encoding="utf-8")))
+    q_tex = strip_comments(args.questions.read_text(encoding="utf-8"))
+    s_tex = strip_comments(args.solutions.read_text(encoding="utf-8"))
+    q_body, s_body = body_of(q_tex), body_of(s_tex)
     q_items, q_problems = items(q_body, "problem", "question")
     s_items, s_problems = items(s_body, "problemsol", "soltitle")
     notes: list[str] = []
@@ -429,10 +630,17 @@ def main() -> int:
         for marker in STATUS_MARKERS:
             if marker in q_body:
                 notes.append(f"ERROR research-status material in question paper ({marker.strip()}): move it to a solution appendix")
+    topic, name_notes = name_checks(args.questions, args.solutions, args.guide)
+    notes += name_notes + external_files(args.questions.name, q_tex) + external_files(args.solutions.name, s_tex)
+    deliver_info = ""
+    if args.deliverables:
+        deliver_info, deliver_notes = deliverable_checks(args.deliverables, args.questions, args.solutions, topic,
+                                                         q_points)
+        notes += deliver_notes
 
     print(f"questions: {len(q_items)} scored items in {len(q_problems) or 1} problem(s), {total:g} points; "
           f"solutions: {len(s_items)} answers")
-    for line in share_report + figure_report + design_report + ([guide_info] if guide_info else []):
+    for line in share_report + figure_report + design_report + [info for info in (guide_info, deliver_info) if info]:
         print(line)
     for line in notes:
         print(line)

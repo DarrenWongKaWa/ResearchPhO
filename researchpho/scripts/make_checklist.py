@@ -2,7 +2,8 @@
 """Build the self-contained ResearchPhO checklist page (HTML) from a JSON file.
 
 Usage:
-  python3 make_checklist.py checklist.json checklist.html [--profile rpho|author|generic] [--template FILE]
+  python3 make_checklist.py <topic>-checklist.json <topic>-checklist.html [--profile rpho|author|generic]
+                            [--template FILE]
 
 One page, one main line. The exam runs down the middle, problem by problem and question by question. Each question
 node carries the items it needs: computation tools in blue frames on the left, modelling ideas in orange frames on
