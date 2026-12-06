@@ -2,25 +2,35 @@
 
 ## Deliverable folder
 
-Deliver exactly three files in a folder named after the main paper, `<PaperName>_RPhO/` (the short title in
-CamelCase, for example `MultiBandFractionalThoulessPumps_RPhO/`):
+Choose a `<topic>`: the short title of the main source in CamelCase, letters and digits only (for example
+`MultiBandFractionalThoulessPumps` or `QFTExercisesH1H2`). Deliver exactly five files in the folder `<topic>_RPhO/`:
 
 ```
-<PaperName>_RPhO/
-  questions.pdf
-  solutions.pdf
-  checklist.html
+<topic>_RPhO/
+  <topic>-question.pdf
+  <topic>-question.tex
+  <topic>-sol.pdf
+  <topic>-sol.tex
+  <topic>-checklist.html
 ```
 
-Write and build everything in a separate working folder (LaTeX sources, scripts, `checklist.json`, logs); copy only
-the three files into the deliverable folder. There is no answer-sheet booklet: the reader writes on plain sheets and
-labels each answer with its question.
+- Every name starts with the same `<topic>`. A reader who downloads the files of several exams one by one then
+  keeps them apart; three files named `questions.pdf` cannot be told apart.
+- The two `.tex` files are deliverables. With its source a reader can correct, translate or extend a booklet. Each
+  source is one self-contained file and compiles to its PDF with pdflatex, run twice.
+- Give the sources these names from the start, so that pdflatex writes the PDFs under their final names; name the
+  checklist data `<topic>-checklist.json`.
+- Write and build everything in a separate working folder (the sources, scripts, `<topic>-checklist.json`, logs);
+  copy only the five files into the deliverable folder. `scripts/check_booklets.py --deliverables <topic>_RPhO`
+  checks the folder: its name, the five files and nothing else, sources and PDFs identical to the checked ones.
+- There is no answer-sheet booklet: the reader writes on plain sheets and labels each answer with its question.
 
 ## Sources
 
-Start from `assets/questions_template.tex` and `assets/solutions_template.tex`; build the checklist page with
-`scripts/make_checklist.py`. All files are self-contained (no `\input`, no image files): figures are TikZ/pgfplots
-code inside the `.tex`. TeX Live 2023 or newer (newtxmath, helvet, tcolorbox, amsmath, mathtools, microtype,
+Start from `assets/questions_template.tex` and `assets/solutions_template.tex`, saved as `<topic>-question.tex` and
+`<topic>-sol.tex`; build the checklist page with `scripts/make_checklist.py`. All files are self-contained (no
+`\input`, no image or data files): figures are TikZ/pgfplots code inside the `.tex`. The checker warns when a
+source reads another file. TeX Live 2023 or newer (newtxmath, helvet, tcolorbox, amsmath, mathtools, microtype,
 hyperref, dsfont, tikz, pgfplots, needspace, enumitem, booktabs, tabularx, fancyhdr).
 
 ## Question paper (strict IPhO/APhO theory format)
@@ -31,7 +41,9 @@ hyperref, dsfont, tikz, pgfplots, needspace, enumitem, booktabs, tabularx, fancy
 2. Each problem starts on a new page, page codes T1-1, T1-2, ...: "Problem n: title (10 points)", an introduction
    (system, phenomenon, model, conventions; a footnote may cite the source papers), numbered figures, "Useful
    information" (only the facts this problem needs), then parts "Part A. title (x points)" with context, given data
-   and boxed subquestions.
+   and boxed subquestions. A part that leaves the object of the introduction starts with a bridge sentence: how
+   its object is related to that object, as an equation where one exists (D1, hook reach, in
+   [exemplars](exemplars.md)).
 3. "End of the theoretical examination".
 
 Nothing else: no status frames, source boxes, scope lines, hand-offs, reading maps, glossary or toolkit pages.
@@ -46,9 +58,13 @@ Nothing else: no status frames, source boxes, scope lines, hand-offs, reading ma
    marks go to (M) (S2, S3); `check_booklets.py` reports the share and warns below one half. When a problem holds a
    pure derivation (a proof reconstruction), give that question a last part that asks what the result establishes
    and what it does not, instead of inflating the (M) share elsewhere. End each problem with
-   `\smallheading{Design commentary}` and one short paragraph (D7 in [exemplars](exemplars.md)): the hook, the
-   landing number and how it compares with the source, the misconception it defeats, the reduction it uses, and
-   the data it reads.
+   `\smallheading{Design commentary}` and one short paragraph (D7 in [exemplars](exemplars.md)): the hook and its
+   reach, the landing number and how it compares with the source, the misconception it defeats, the reduction it
+   uses, and the data it reads. Write the reach as one sentence in this form, which the checker reads:
+   `\emph{Hook reach}: used in A.4 and B.4; bridged in Parts C and D (the relation in a few words).` Before the
+   word "bridged" stand the questions that use the hook; after it, the parts that are bridged. Remarks go in round
+   brackets: inside them the checker counts no part letter, ends the sentence at no full stop and does not read
+   the word "bridged".
 3. `\appendixstart` (SA-): Appendix A paper map (what each paper answers, the language map, the chain of objects
    with each arrow labelled D, O-calc or O-theory, and the open-link table: link, kind, closest existing theory,
    failing hypothesis or closing calculation, shared gap); Appendix B
@@ -91,7 +107,7 @@ every toolbox result in the answer script.
 
 ## The checklist page
 
-One self-contained HTML page (`checklist.html`, built from `checklist.json` with `scripts/make_checklist.py`; template
+One self-contained HTML page (`<topic>-checklist.html`, built from `<topic>-checklist.json` with `scripts/make_checklist.py`; template
 `assets/checklist_template.html`). Its look: a light grid background, a serif display face for titles, a sans-serif
 body, a monospace face for labels; a vertical **main line** with terminal boxes at both ends.
 
@@ -141,7 +157,7 @@ Rules (profile `rpho`, the default of `make_checklist.py`):
 5. The research segment holds no more than Appendix A (the chain, the open-link table, the shared gap in `footer`),
    so the checklist is public exactly when the solutions are.
 
-`check_booklets.py --checklist checklist.json` checks that every scored question appears once with the same points.
+`check_booklets.py --checklist <topic>-checklist.json` checks that every scored question appears once with the same points.
 The optional author checklist (`assets/author_checklist.json`, `--profile author`) tracks the workflow steps,
 standards S1-S8 and checks with the same page. Render the page once at desktop and phone width, in both themes, and
 look at it.
@@ -175,8 +191,8 @@ look at it.
 ## Compile
 
 ```bash
-pdflatex -interaction=nonstopmode -halt-on-error questions.tex > build.stdout   # twice
-grep -a -c Overfull questions.log                                              # must be 0
+pdflatex -interaction=nonstopmode -halt-on-error <topic>-question.tex > build.stdout   # twice
+grep -a -c Overfull <topic>-question.log                                              # must be 0
 ```
 
-Never redirect output to `questions.out`: hyperref writes its bookmarks to that file.
+Never redirect output to `<topic>-question.out`: hyperref writes its bookmarks to that file.

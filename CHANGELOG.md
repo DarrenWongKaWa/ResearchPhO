@@ -1,5 +1,64 @@
 # Changelog
 
+## 1.5.0 (2026-12-06)
+
+Two rules that a reader showed to be missing. The exam was built from the exercise sheets of a field-theory
+course. The introduction of its first problem told the story of a glass sphere cooled to the ground state of its
+trap. The first two parts were about that oscillator; the last two drew Feynman diagrams of a field, and one
+clause of the introduction was all that linked them. The reader asked what the story had to do with the problem.
+The same reader had several exams whose files were all named `questions.pdf`, `solutions.pdf` and
+`checklist.html`, and no sources. The standards S1-S8 and the macros are unchanged; existing booklets compile and
+pass without errors, with new warnings where the hook reach is not stated and where files keep the old names.
+
+- **Hook reach (D1).** The story hook now has to reach every part. A part either uses the hook (one of its
+  questions asks about the hook's object or reads its data) or opens with a bridge sentence that states how its
+  object is related to the hook's, as an equation where one exists. At least two questions use the hook, and at
+  least as many parts use it as are only bridged; otherwise the hook is decoration. `SKILL.md`: D1, D7, steps 5, 6
+  and 8, pitfall 15. `references/exemplars.md`: new section "Hook reach" with the definitions, four rules and the
+  case of the sphere, whose bridge is "a free field is one such oscillator for each wave vector, and its
+  propagator is the sum of theirs". `references/question_design.md` and `references/booklet_layout.md`: where the
+  bridge sentence stands in the question paper.
+- **Design commentary (D7).** It states the reach in one sentence that the checker reads, for example
+  `\emph{Hook reach}: used in A.4 and B.4; bridged in Parts C and D (...)`.
+- **Cold read.** A fourth item: for each part, what the part has to do with the object of the introduction, with
+  the sentence that says so (`SKILL.md` step 6, `references/verification.md`, `references/question_design.md`).
+- **Tutor mode.** Rule 10, the story question: answer it from the hook reach; a missing bridge sentence is a defect
+  of the paper.
+- **Deliverables: five files, named after the topic.** The folder `<topic>_RPhO/` holds `<topic>-question.pdf`,
+  `<topic>-sol.pdf`, `<topic>-checklist.html` and the two LaTeX sources `<topic>-question.tex` and
+  `<topic>-sol.tex`. `<topic>` is the short title of the main source in CamelCase, letters and digits only. Every
+  name starts with it, so that files from several exams do not collide once they leave their folders. Each source
+  is one self-contained file that compiles to its PDF with pdflatex, run twice; the checklist data is named
+  `<topic>-checklist.json` and stays in the working folder. `SKILL.md`: the deliverables section, steps 9-11,
+  pitfall 16; `references/booklet_layout.md`; `references/verification.md`.
+- **Checker.** `scripts/check_booklets.py`:
+  - the design report shows the hook reach per problem (the questions that use the hook, their parts, the bridged
+    parts) and warns when the commentary states no reach, when the reach cites a label that is not a question of
+    the problem, when a part is neither used nor bridged, when fewer than two questions use the hook, and when
+    more parts are bridged than use it;
+  - warnings when the sources are not named `<topic>-question.tex` and `<topic>-sol.tex` with one `<topic>`, when
+    the checklist is not named `<topic>-checklist.json` or `.html`, and when a source reads another file
+    (`\input`, `\include`, `\includegraphics`, a bibliography file, a data file read by pgfplots);
+  - the new option `--deliverables <topic>_RPhO` checks the delivered folder: its name, the five files and
+    nothing else, the two sources identical to the checked ones, the two PDFs identical to those next to the
+    checked sources, and a checklist page with every scored question and the same points (errors); a PDF older
+    than its source (warning).
+- **Templates.** The solutions template ends Problem 1 with a design commentary that states the hook reach; the
+  question template shows where a bridge sentence stands; both say under which name to save them.
+- **Author checklist.** New check `c-hook-reach` (step 6); `c-deliver`, `c-design-plan` and
+  `c-design-commentary` reworded; step 11 delivers five files.
+- **Frontmatter.** The description names the new output. The trigger phrase "olympiad-style problems from papers"
+  stood in it twice and now stands once (1014 of 1024 characters).
+- **README.** The five files; the contents list now names `references/textbook_sources.md` and
+  `references/exemplars.md`.
+- **Tested on the exam that showed the gap.** Under the new checker its three design commentaries state no hook
+  reach (three warnings), and its files have the old names (one warning). After the revision (a bridge sentence
+  at the start of three parts, one of them with the equation above, the reach in the three commentaries, and the
+  new names) the checker reports the reach of every problem, finds the delivered folder identical to the checked
+  files, and both sources compile on their own in an empty folder.
+- **Examples.** Unchanged. They were built with earlier versions and keep the file names of those versions; the
+  checker adds one warning about the names to each (18 and 15 warnings, no errors).
+
 ## 1.4.0 (2026-11-30)
 
 ResearchPhO exams are learning material, not a competition: the olympiad format keeps the quality, and what decides a

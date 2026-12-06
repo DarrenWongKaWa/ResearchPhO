@@ -158,8 +158,9 @@
   },
   "c-deliver": {
    "category": "check",
-   "name": "Exactly three files in <PaperName>_RPhO/",
-   "note": "questions.pdf, solutions.pdf, checklist.html; sources stay in the working folder"
+   "name": "Exactly five files in <topic>_RPhO/, every name starting with the topic",
+   "note": "<topic>-question.pdf and .tex, <topic>-sol.pdf and .tex, <topic>-checklist.html; scripts, data and logs stay in the working folder",
+   "ref": "check_booklets.py --deliverables"
   },
   "c-figure-coverage": {
    "category": "check",
@@ -178,7 +179,7 @@
   },
   "c-design-plan": {
    "category": "check",
-   "name": "Design plan per problem: hook, data, landing number, misconception, reduction, closest exemplar (D1-D5)",
+   "name": "Design plan per problem: hook and its reach part by part, data, landing number, misconception, reduction, closest exemplar (D1-D5)",
    "ref": "references/exemplars.md"
   },
   "c-open-modelling": {
@@ -188,8 +189,13 @@
   },
   "c-design-commentary": {
    "category": "check",
-   "name": "Each problem's solutions end with a design commentary (D7)",
+   "name": "Each problem's solutions end with a design commentary that states the hook reach (D7)",
    "ref": "check_booklets.py"
+  },
+  "c-hook-reach": {
+   "category": "check",
+   "name": "Hook reach: every part uses the hook or opens with a bridge sentence; at least two questions use the hook (D1)",
+   "ref": "references/exemplars.md, Hook reach; cold read (d)"
   }
  },
  "groups": [
@@ -254,7 +260,8 @@
       "S3",
       "S4",
       "c-cold",
-      "c-reader-gap"
+      "c-reader-gap",
+      "c-hook-reach"
      ]
     },
     {
@@ -307,7 +314,7 @@
     },
     {
      "label": "Step 11",
-     "title": "Deliver the three files",
+     "title": "Deliver the five files",
      "needs": [
       "c-leaks",
       "c-public",

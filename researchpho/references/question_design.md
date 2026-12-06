@@ -156,18 +156,23 @@ The IPhO syllabus allows out-of-syllabus concepts only if they are explained in 
 happens inside each problem, never on separate pages:
 
 1. **Introduction**: the system, the mechanism in plain words, the model with all conventions, and the question the
-   problem builds towards; a footnote may cite the source papers.
-2. **Useful information**: the facts this problem needs (frame change, Heisenberg rule, Pauli algebra, norm
+   problem builds towards; a footnote may cite the source papers. It opens with the hook (D1 in
+   [exemplars](exemplars.md)): a real object, device or phenomenon.
+2. **Bridge sentences**: a part that treats another object than the hook's starts by saying how the two are
+   related, as an equation where one exists ("a free field is one such oscillator for each wave vector: ..."). A
+   reader must never have to ask what the story of the introduction has to do with a part.
+3. **Useful information**: the facts this problem needs (frame change, Heisenberg rule, Pauli algebra, norm
    inequalities, partial trace, fermion operators, resolvent, Fourier contour shift, Wannier centres, ...), one line each.
-3. **Definitions at first use**: every technical word ("Wannier orbital", "Slater determinant", "external weight")
+4. **Definitions at first use**: every technical word ("Wannier orbital", "Slater determinant", "external weight")
    is defined in the sentence where it first appears.
-4. **One symbol, one meaning**: calligraphic letters for generators, blackboard 1 for the identity; rename before
+5. **One symbol, one meaning**: calligraphic letters for generators, blackboard 1 for the identity; rename before
    writing the solutions.
 
 **Cold read.** Give one problem alone to a fresh agent: "Do not solve the problem. List (a) every term, symbol,
 number or assumption you cannot interpret from this text alone; (b) every step that needs mathematics not provided
-in the text; (c) in your own words, the question this problem says the paper answers." Repeat until (a) and (b) are
-empty and (c) matches the sentence written in section 0.
+in the text; (c) in your own words, the question this problem says the paper answers; (d) for each part, what the
+part has to do with the object or phenomenon of the introduction." Repeat until (a) and (b) are empty, (c) matches
+the sentence written in section 0, and (d) has an answer from the text for every part.
 
 ## 3b. Mathematics budget (standard S3)
 

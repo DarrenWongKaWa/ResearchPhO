@@ -1,12 +1,12 @@
 # ResearchPhO: learn papers from outside your field by solving them
 
-**Version 1.4.0** (30 November 2026). See the [changelog](CHANGELOG.md).
+**Version 1.5.0** (6 December 2026). See the [changelog](CHANGELOG.md).
 
 A [Claude Code](https://claude.com/claude-code) skill. Give it a few papers from a field that is not yours. It turns
 the papers themselves into a physics-olympiad theory exam written to the standards of the International Physics
 Olympiad (IPhO), the Asian Physics Olympiad (APhO) and the Pan Pearl River Delta Physics Olympiad (PanPhO), for an
-undergraduate who knows the four core physics courses. You get three files: the questions, the solutions, and a
-checklist that shows what each question needs and which research problems are still open.
+undergraduate who knows the four core physics courses. You get the questions and the solutions, each as PDF and
+LaTeX source, and a checklist that shows what each question needs and which research problems are still open.
 
 ## Why an olympiad exam
 
@@ -25,15 +25,18 @@ assumed, and what is still open.
 
 ## What you get
 
-One folder, `<PaperName>_RPhO/`, with three files and nothing else:
+One folder, `<topic>_RPhO/`, with five files and nothing else. `<topic>` is the short title of the main source in
+CamelCase (for example `QFTExercisesH1H2`); every file name starts with it, so files from several exams never
+collide.
 
 | File | Content |
 | --- | --- |
-| `questions.pdf` | General instructions; three independent problems of 10 points (30 points, 5 hours). Each problem: an introduction that ends with the question the paper answers, figures, given data, "Useful information", and parts A, B, ... with boxed subquestions and their points. |
-| `solutions.pdf` | Answers and a marking scheme in which every number is tagged (M) modelling or (C) computation, with more than half of each problem in (M); answer figures; appendices: A paper map (what each paper answers, language map, chain of objects, open links), B source, scope and open conditions of each question, C available and missing results, D teacher notes, E toolbox (the smallest worked example of every tool the question paper states). |
-| `checklist.html` | One page. The exam runs down the middle, question by question. Beside each question: the computation tools (blue) and modelling ideas (orange) it needs beyond the four core courses, each with a title, a short note and a linked reference. The line ends with the research problems the papers leave open: O-calc links (a calculation is missing, amber) and O-theory links (new theory is needed, red). Tick items as you master them; progress per category and per problem; works offline, on a phone, in light and dark. |
+| `<topic>-question.pdf` | General instructions; three independent problems of 10 points (30 points, 5 hours). Each problem: an introduction that ends with the question the paper answers, figures, given data, "Useful information", and parts A, B, ... with boxed subquestions and their points. |
+| `<topic>-sol.pdf` | Answers and a marking scheme in which every number is tagged (M) modelling or (C) computation, with more than half of each problem in (M); answer figures; appendices: A paper map (what each paper answers, language map, chain of objects, open links), B source, scope and open conditions of each question, C available and missing results, D teacher notes, E toolbox (the smallest worked example of every tool the question paper states). |
+| `<topic>-checklist.html` | One page. The exam runs down the middle, question by question. Beside each question: the computation tools (blue) and modelling ideas (orange) it needs beyond the four core courses, each with a title, a short note and a linked reference. The line ends with the research problems the papers leave open: O-calc links (a calculation is missing, amber) and O-theory links (new theory is needed, red). Tick items as you master them; progress per category and per problem; works offline, on a phone, in light and dark. |
+| `<topic>-question.tex`, `<topic>-sol.tex` | The LaTeX sources of the two booklets: one self-contained file each, so that you can correct, translate or extend a booklet and compile it again with pdflatex. |
 
-The LaTeX sources, scripts and data stay in a separate working folder. A quick version has one problem of 10 points.
+Scripts, data and logs stay in a separate working folder. A quick version has one problem of 10 points.
 
 ## Olympiad standards built in
 
@@ -60,15 +63,18 @@ The LaTeX sources, scripts and data stay in a separate working folder. A quick v
 4. Writes questions of nine types: modelling, bookkeeping, exact identity, solvable toy model, counterexample, bound
    chain, data interpretation, decision rule, synthesis.
 5. Writes each introduction and its "Useful information", and runs a cold read: a fresh agent lists undefined terms,
-   steps blocked by mathematics, and the question it thinks the paper answers.
+   steps blocked by mathematics, the question it thinks the paper answers, and what each part has to do with the
+   story of the introduction. The story hook reaches every part: a part uses the hook's object or opens with a
+   sentence that says how its own object is related to it.
 6. Draws set-up figures (never answers), writes the solutions with a tagged marking scheme, moves all research
    context to the appendices, and works the toolbox appendix.
 7. Writes the checklist: per question, the tools and ideas beyond the four core courses, with linked references;
    then the open research links.
-8. Verifies: labels, points per problem, marking sums, the modelling share, checklist labels, answer leaks, research
-   notes in the question paper, problem structure, internal paths; a script for every derivable answer; independent
-   sign checks; a trial solve by a fresh agent at the reader's level; a look at every rendered page.
-9. Delivers `questions.pdf`, `solutions.pdf` and `checklist.html` in `<PaperName>_RPhO/`.
+8. Verifies: labels, points per problem, marking sums, the modelling share, the hook reach, checklist labels, answer
+   leaks, research notes in the question paper, problem structure, file names, internal paths; a script for every
+   derivable answer; independent sign checks; a trial solve by a fresh agent at the reader's level; a look at every
+   rendered page.
+9. Delivers the five files in `<topic>_RPhO/` and checks the folder against the checked sources.
 
 The agent asks only what it cannot infer. Defaults: the reader is an undergraduate who knows the four core physics
 courses (classical mechanics, electromagnetism, quantum mechanics, thermal and statistical physics); a full exam; the
@@ -97,6 +103,9 @@ In Claude Code, attach or name the papers and ask, for example:
 - "Audit this exam against the ResearchPhO standards."
 
 ## Worked examples
+
+Both examples were built with earlier versions. They keep the file names of those versions (`questions.pdf`,
+`solutions.pdf`, `checklist.html`, with the sources in a separate folder) and have no design commentary.
 
 1. [`examples/MultiBandFractionalThoulessPumps_RPhO`](examples/MultiBandFractionalThoulessPumps_RPhO/): *How long can
    a two-cycle quantum conveyor operate?* Built from [arXiv:2504.09338](https://arxiv.org/abs/2504.09338)
@@ -133,12 +142,14 @@ researchpho/                        the skill (link or copy this folder to ~/.cl
   references/verification.md        checker, cold read, trial solve, answer scripts, rendering, leaks
   references/proposal_mode.md       proposal -> chain -> register -> synthesis question
   references/tutor_mode.md          helping a reader while they solve
+  references/textbook_sources.md    textbooks and lecture notes as sources
+  references/exemplars.md           design principles D1-D7, hook reach, exemplar IPhO/APhO problems
   references/case_study_mb1.md      how the worked example was built, revision by revision
   assets/questions_template.tex     question paper template
   assets/solutions_template.tex     solutions template with tagged marking, appendices and toolbox
   assets/checklist_template.html    the checklist page (data-driven, self-contained)
   assets/author_checklist.json      optional author checklist data
-  scripts/check_booklets.py         consistency, structure, modelling-share and leak checks
+  scripts/check_booklets.py         consistency, structure, modelling share, hook reach, file names, deliverables, leaks
   scripts/make_checklist.py         checklist JSON -> HTML page
   scripts/render_sheets.py          PDF pages -> contact sheets
 examples/MultiBandFractionalThoulessPumps_RPhO/   the deliverables of worked example 1 (3 files)

@@ -1,11 +1,11 @@
 ---
 name: researchpho
-description: ResearchPhO - learn research papers from outside your field by turning them into a physics-olympiad theory exam written to IPhO/APhO/PanPhO standards. The reader, an undergraduate who knows the four core physics courses, models and solves each paper's key steps. Unfamiliar mathematics or underspecified text does not block the reader. The exam translates the field's language into standard physics and shows what question each paper answers. Output, in one folder named PaperName_RPhO, is a question paper, solutions with a marking scheme, and one HTML checklist of the tools and ideas each question needs and of the open research problems. Use when someone wants to understand papers outside their field, enter a new field quickly, write olympiad-style problems from papers, turn a proposal into an exam with an available/missing register, or audit such an exam. Triggers include ResearchPhO, RPhO, learn this paper by solving problems, papers outside my field, olympiad-style problems from papers, 用论文出题, 奥赛风格, 快速入门新领域.
+description: ResearchPhO - learn research papers from outside your field by turning them into a physics-olympiad theory exam written to IPhO/APhO/PanPhO standards. The reader, an undergraduate who knows the four core physics courses, models and solves each paper's key steps. Unfamiliar mathematics or underspecified text does not block the reader. The exam translates the field's language into standard physics and shows what question each paper answers. Output, in one folder named Topic_RPhO, is a question paper and solutions with a marking scheme, each as PDF and LaTeX source, and one HTML checklist of the tools and ideas each question needs and of the open research problems. Use when someone wants to understand papers outside their field, enter a new field quickly, write olympiad-style problems from papers, turn a proposal into an exam with an available/missing register, or audit such an exam. Triggers include ResearchPhO, RPhO, learn this paper by solving problems, papers outside my field, 用论文出题, 奥赛风格, 快速入门新领域.
 ---
 
 # ResearchPhO: learn papers from outside your field by solving them
 
-Version 1.4.0.
+Version 1.5.0.
 
 Papers from another field are hard to read mostly because of their language, not their physics. A term such as
 "flavor", "horizontal generator" or "prethermal" often names something the reader already knows under another name.
@@ -17,19 +17,23 @@ answers, how the answer is obtained, and what is still open.
 The reader is an undergraduate who knows the four core physics courses (classical mechanics, electromagnetism,
 quantum mechanics, thermal and statistical physics) and their mathematics, unless the user names another reader.
 
-## Deliverables: three files in one folder
+## Deliverables: five files in one folder
 
-Create a folder named after the main paper, `<PaperName>_RPhO/` (the short title in CamelCase, for example
-`MultiBandFractionalThoulessPumps_RPhO/`). It holds exactly three files:
+Choose a `<topic>`: the short title of the main source in CamelCase, letters and digits only (for example
+`MultiBandFractionalThoulessPumps` or `QFTExercisesH1H2`). Create the folder `<topic>_RPhO/`. Every file name starts
+with the same `<topic>`, so that files from several exams do not collide once they leave their folders. The folder
+holds exactly five files:
 
 | File | Content |
 | --- | --- |
-| `questions.pdf` | Exactly an IPhO/APhO theory paper: general instructions; three independent problems of 10 points (30 points, 5 hours); each problem has an introduction that ends with the question the paper answers, figures, given data, "Useful information", and parts A, B, ... with boxed subquestions and their points. Nothing else. |
-| `solutions.pdf` | Answers and marking scheme per problem, each marking number tagged (C) computation or (M) modelling, answer figures; then Appendices: A paper map (question each paper answers, language map, chain of objects, open-link table), B source/scope/open notes per question, C register of available and missing results, D teacher notes, E toolbox (the smallest worked example of every tool the question paper states). |
-| `checklist.html` | One self-contained page. The main line runs through the exam question by question; beside each question, the computation tools (blue, left) and modelling ideas (orange, right) it needs beyond the reader's level, each with a title, one short note and a linked reference. The line ends with the research segment: the chain of objects of Appendix A, with its open links, O-calc (amber, left) and O-theory (red, right). Every item has a checkbox; progress per category and per problem. |
+| `<topic>-question.pdf` | Exactly an IPhO/APhO theory paper: general instructions; three independent problems of 10 points (30 points, 5 hours); each problem has an introduction that ends with the question the paper answers, figures, given data, "Useful information", and parts A, B, ... with boxed subquestions and their points. Nothing else. |
+| `<topic>-sol.pdf` | Answers and marking scheme per problem, each marking number tagged (C) computation or (M) modelling, answer figures; then Appendices: A paper map (question each paper answers, language map, chain of objects, open-link table), B source/scope/open notes per question, C register of available and missing results, D teacher notes, E toolbox (the smallest worked example of every tool the question paper states). |
+| `<topic>-checklist.html` | One self-contained page. The main line runs through the exam question by question; beside each question, the computation tools (blue, left) and modelling ideas (orange, right) it needs beyond the reader's level, each with a title, one short note and a linked reference. The line ends with the research segment: the chain of objects of Appendix A, with its open links, O-calc (amber, left) and O-theory (red, right). Every item has a checkbox; progress per category and per problem. |
+| `<topic>-question.tex`, `<topic>-sol.tex` | The LaTeX sources of the two booklets. Each is one self-contained file (no `\input`, no image or data files) that compiles to its PDF with pdflatex, run twice. |
 
-Keep LaTeX sources, scripts, JSON and every intermediate file in a separate working folder, never in
-`<PaperName>_RPhO/`. A quick version has one problem of 10 points and the same three files.
+Give the two sources these names from the start, so that pdflatex writes the PDFs under their final names. Keep
+scripts, `<topic>-checklist.json`, logs and every other intermediate file in a separate working folder, never in
+`<topic>_RPhO/`. A quick version has one problem of 10 points and the same five files.
 
 ## Olympiad standards built into ResearchPhO
 
@@ -64,6 +68,9 @@ The best IPhO and APhO problems teach well for reasons that can be copied. Plan 
 the exemplars, with links and analysis, are in [exemplars](references/exemplars.md).
 
 - **D1 Story hook**: the introduction opens with a real object, device or phenomenon and an open question about it.
+  The hook reaches every part: a part either uses it (one of its questions asks about the hook's object or reads
+  its data) or opens with a bridge sentence that states how the part's object is related to the hook's, as an
+  equation where one exists. A hook that fewer than two questions use is decoration.
 - **D2 Real data**: for a paper source, a late part reads the paper's data (a figure or a table) with the model
   built in the earlier parts.
 - **D3 Landing number**: every problem lands on a number that the solutions compare with the source or the frontier
@@ -74,7 +81,8 @@ the exemplars, with links and analysis, are in [exemplars](references/exemplars.
   and the solutions name the replacement.
 - **D6 Let the reader model**: at most half of each problem's questions say "show that"; every problem has an
   estimation, scaling or open-modelling question.
-- **D7 Design commentary**: the solutions end each problem with a short commentary on D1-D5.
+- **D7 Design commentary**: the solutions end each problem with a short commentary on D1-D5. It states the hook
+  reach: the questions that use the hook and the parts that are bridged to it.
 
 ## Decide first (ask only what you cannot infer)
 
@@ -110,12 +118,14 @@ with `scripts/check_booklets.py --reader-gap`.
    Archetypes: modelling, bookkeeping, exact identity, solvable toy model, counterexample, bound chain, data
    interpretation, decision rule, synthesis. Every problem has modelling questions (S2); a pure derivation gets a last
    part that asks what the result establishes and what it does not. Check the mathematics budget (S3). Before
-   writing, plan per problem the hook, the data, the landing number, the misconception, the reduction and the
-   estimation or open-modelling question (D1-D6), next to the closest exemplar.
-6. **Write each introduction and its "Useful information"**, ending with the question the paper answers. Exit: a
-   **cold read**: a fresh agent reads one problem and lists (a) every term, symbol or number it cannot interpret,
-   (b) every step blocked by mathematics that is not provided, (c) the question the paper answers, in its own words.
-   Repeat until (a) and (b) are empty and (c) matches step 1.
+   writing, plan per problem the hook and its reach part by part, the data, the landing number, the misconception,
+   the reduction and the estimation or open-modelling question (D1-D6), next to the closest exemplar.
+6. **Write each introduction and its "Useful information"**, ending with the question the paper answers. Start
+   every part that leaves the hook's object with its bridge sentence (D1). Exit: a **cold read**: a fresh agent
+   reads one problem and lists (a) every term, symbol or number it cannot interpret, (b) every step blocked by
+   mathematics that is not provided, (c) the question the paper answers, in its own words, (d) for each part, what
+   the part has to do with the object of the introduction. Repeat until (a) and (b) are empty, (c) matches step 1
+   and (d) has an answer from the text for every part.
 7. **Draw figures that show the set-up, never the answer**, numbered "Figure 1.3" with a plain caption; compute
    physical figures from the model and state their scope. Define every symbol of a figure in the text as well.
    Coverage: the introduction of every problem has at least one set-up or apparatus figure; every part that brings
@@ -126,19 +136,21 @@ with `scripts/check_booklets.py --reader-gap`.
    to every figure from the text with `Fig.~\ref{...}`. Exit: the figure lines of the checker show no warning.
    See [booklet layout](references/booklet_layout.md).
 8. **Write solutions and marking**; box final answers; marking lines add up to the points; tag each number (C) or
-   (M), with more than half of each problem in (M). End each problem with its design commentary (D7). Move every
-   scope note, open condition, source remark and research-plan item into Appendices A-D. Write Appendix E, the
-   toolbox.
-9. **Write the checklist** `checklist.json`: per question, the tools and modelling ideas beyond the reader's level
-   (title, one short note, one reference with a link); then the research segment (the chain of objects and its open
-   links). Build it with `scripts/make_checklist.py checklist.json checklist.html`. See
+   (M), with more than half of each problem in (M). End each problem with its design commentary (D7), which states
+   the hook reach. Move every scope note, open condition, source remark and research-plan item into Appendices A-D.
+   Write Appendix E, the toolbox.
+9. **Write the checklist** `<topic>-checklist.json`: per question, the tools and modelling ideas beyond the reader's
+   level (title, one short note, one reference with a link); then the research segment (the chain of objects and
+   its open links). Build it with `scripts/make_checklist.py <topic>-checklist.json <topic>-checklist.html`. See
    [booklet layout](references/booklet_layout.md).
-10. **Verify**: `scripts/check_booklets.py questions.tex solutions.tex --total 30 --problem-total 10 --checklist
-    checklist.json`, with `--reader-gap` when the reader-gap rules apply; a script for every derivable answer; independent sign checks; a **trial solve** by a fresh agent
-    at the reader's level; two compiles with zero overfull boxes; `scripts/render_sheets.py` and a look at every page.
+10. **Verify**: `scripts/check_booklets.py <topic>-question.tex <topic>-sol.tex --total 30 --problem-total 10
+    --checklist <topic>-checklist.json`, with `--reader-gap` when the reader-gap rules apply; a script for every
+    derivable answer; independent sign checks; a **trial solve** by a fresh agent at the reader's level; two
+    compiles with zero overfull boxes; `scripts/render_sheets.py` and a look at every page.
     See [verification](references/verification.md).
-11. **Deliver**: copy `questions.pdf`, `solutions.pdf` and `checklist.html` into `<PaperName>_RPhO/`, nothing else.
-    Public versions contain no unpublished data, internal paths or "supplied in this conversation".
+11. **Deliver**: copy the two PDFs, the two sources and `<topic>-checklist.html` into `<topic>_RPhO/`, nothing else.
+    Run the checker once more with `--deliverables <topic>_RPhO`: it compares the five files with the checked
+    ones. Public versions contain no unpublished data, internal paths or "supplied in this conversation".
 
 ## Top pitfalls (details in [case study](references/case_study_mb1.md))
 
@@ -161,6 +173,12 @@ with `scripts/check_booklets.py --reader-gap`.
     modelling (D6). The checker reports the share per problem.
 14. A problem that ends in a formula with nothing to compare: no landing number, no data, no comparison with the
     source (D2, D3).
+15. A hook that stops after the first parts: the introduction tells the story of one object, the later parts treat
+    another, and no sentence says how the two are related. The reader then asks what the story has to do with the
+    problem. State the reach of the hook part by part (D1); the checker reads it from the design commentary.
+16. Deliverables with the same names in every exam (`questions.pdf`): files from several exams collide once they
+    leave their folders, and a PDF without its source cannot be corrected. Every name starts with the topic, and
+    the two sources are delivered.
 
 ## Helping a reader who solves the exam
 
@@ -185,13 +203,14 @@ references/verification.md       checker, marking tags, cold read, trial solve, 
 references/proposal_mode.md      proposal -> chain -> register -> synthesis question
 references/tutor_mode.md         helping a reader while they solve: hints, notation rules, misreadings
 references/textbook_sources.md   textbooks and lecture notes as sources: chapter map, overlap register, copyright
-references/exemplars.md          design principles D1-D7, reduction techniques, exemplar IPhO/APhO problems with links
+references/exemplars.md          design principles D1-D7, hook reach, reduction techniques, exemplar IPhO/APhO problems
 references/case_study_mb1.md     how the worked example was built, revision by revision
 assets/questions_template.tex    strict IPhO/APhO question paper (3 problems x 10 points)
 assets/solutions_template.tex    solutions, (C)/(M)-tagged marking scheme, Appendices A-D, toolbox Appendix E
 assets/checklist_template.html   the checklist page (data-driven, self-contained, light and dark, phone width)
 assets/author_checklist.json     optional author checklist: workflow steps, standards S1-S8, checks
-scripts/check_booklets.py        labels, points, marking sums, modelling share, figures, hints, design, leaks, checklist
+scripts/check_booklets.py        labels, points, marking sums, modelling share, figures, hints, design, hook reach,
+                                 file names, deliverable folder, leaks, checklist
 scripts/make_checklist.py        checklist JSON -> validated, self-contained HTML page
 scripts/render_sheets.py         PDF pages -> contact sheets for visual inspection
 ```
